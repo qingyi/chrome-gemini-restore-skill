@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chrome Gemini Restore"
+  short_description: "Restore Gemini in Chrome on macOS"
+  default_prompt: "Use $chrome-gemini-restore to restore the Gemini entry point in Chrome on macOS."
