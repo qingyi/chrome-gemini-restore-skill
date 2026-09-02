@@ -105,15 +105,35 @@ def ensure_flags(data: dict[str, Any]) -> list[str]:
         experiments = []
         browser["enabled_labs_experiments"] = experiments
 
-    existing_names = {str(flag).split("@", 1)[0] for flag in experiments}
-    added = []
-    for flag in GEMINI_FLAGS:
-        name = flag.split("@", 1)[0]
-        if name not in existing_names:
-            experiments.append(flag)
-            existing_names.add(name)
-            added.append(flag)
-    return added
+    desired = {flag.split("@", 1)[0]: flag for flag in GEMINI_FLAGS}
+    seen = set()
+    normalized = []
+    changes = []
+
+    for current in experiments:
+        current_text = str(current)
+        name = current_text.split("@", 1)[0]
+        target = desired.get(name)
+        if target is None:
+            normalized.append(current)
+            continue
+
+        if name in seen:
+            changes.append(f"removed duplicate {current_text}")
+            continue
+
+        normalized.append(target)
+        seen.add(name)
+        if current_text != target:
+            changes.append(f"{current_text}->{target}")
+
+    for name, target in desired.items():
+        if name not in seen:
+            normalized.append(target)
+            changes.append(f"added {target}")
+
+    browser["enabled_labs_experiments"] = normalized
+    return changes
 
 
 def summarize(data: dict[str, Any]) -> dict[str, Any]:
@@ -203,11 +223,11 @@ def main() -> int:
     eligibility_changes += ensure_profile_eligibility(data)
     changes.append(f"is_glic_eligible=true x{eligibility_changes}")
 
-    added_flags = ensure_flags(data)
-    if added_flags:
-        changes.append("enabled_labs_experiments+=" + ",".join(added_flags))
+    flag_changes = ensure_flags(data)
+    if flag_changes:
+        changes.append("enabled_labs_experiments: " + ", ".join(flag_changes))
     else:
-        changes.append("enabled_labs_experiments already contained glic flags")
+        changes.append("enabled_labs_experiments already enabled glic flags")
 
     write_local_state(path, data, backup)
 

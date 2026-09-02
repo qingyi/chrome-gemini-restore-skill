@@ -4,7 +4,7 @@
 
 `chrome-gemini-restore` 是一个 Codex skill，用于恢复 macOS 版 Google Chrome 中升级后消失的 Gemini / Glic 入口。
 
-它把一次手动修复流程封装成可复用的 skill 和脚本：在 Chrome 完全退出后，备份并更新 Chrome 的 `Local State` 文件，将 Gemini 相关的地区、资格和 `glic` 实验开关恢复到可用状态。
+它把一次手动修复流程封装成可复用的 skill 和脚本：在 Chrome 完全退出后，备份并更新 Chrome 的 `Local State` 文件，将 Gemini 相关的地区、资格和 `glic` 实验开关恢复到可用状态；随后检查新版 Chrome 独立的“在浏览器顶部显示 Gemini”偏好设置。
 
 ### 适用场景
 
@@ -44,13 +44,13 @@ python3 scripts/restore_chrome_gemini.py
 
 给 Terminal 或 Codex 打开完全磁盘访问权限，然后重试。
 
-恢复后重新打开 Chrome，访问 `chrome://flags/#glic`，确认相关选项为 `Enabled`。如果页面提示 `Relaunch`，点击重启 Chrome。
+恢复后重新打开 Chrome，访问 `chrome://flags/#glic`，确认主 `Glic` 选项为 `Enabled`。如果页面提示 `Relaunch`，点击重启 Chrome。然后打开 `chrome://settings/ai/gemini`，确认“在浏览器顶部显示 Gemini”已开启。Chrome 升级后可能只重置这个显示开关，即使 `Glic` 实验项仍处于启用状态。
 
 ## English
 
 `chrome-gemini-restore` is a Codex skill for restoring the missing Gemini / Glic entry point in Google Chrome on macOS after a Chrome upgrade or local eligibility reset.
 
-It packages the manual workaround into a reusable skill and script: after Chrome is fully quit, it backs up Chrome's `Local State` file and updates the Gemini-related country, eligibility, and `glic` experiment flags.
+It packages the manual workaround into a reusable skill and script: after Chrome is fully quit, it backs up Chrome's `Local State` file and updates the Gemini-related country, eligibility, and `glic` experiment flags. It then checks Chrome's separate **Show Gemini at the top of your browser** preference.
 
 ### When to use
 
@@ -90,4 +90,4 @@ If macOS denies access, open:
 
 Enable Full Disk Access for Terminal or Codex, then retry.
 
-After the script completes, reopen Chrome and visit `chrome://flags/#glic`. Confirm the relevant options are `Enabled`; if Chrome shows a `Relaunch` button, relaunch Chrome.
+After the script completes, reopen Chrome and visit `chrome://flags/#glic`. Confirm the main `Glic` option is `Enabled`; if Chrome shows a `Relaunch` button, relaunch Chrome. Then open `chrome://settings/ai/gemini` and make sure **Show Gemini at the top of your browser** is enabled. A Chrome upgrade can reset only this visibility preference while leaving the `Glic` experiment enabled.
